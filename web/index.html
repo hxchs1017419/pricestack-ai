@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>价栈 AI · AI 价格行情</title><link rel="stylesheet" href="/style.css">
+<header><div class="wrap"><strong><i></i>价栈 AI</strong><nav><button id="home" class="on">价格总览</button><button id="official">官方价格</button><button id="ranking">店铺榜</button><button id="alerts">到价提醒</button><button id="fav">我的收藏</button></nav><button id="join">商家入驻</button><button class="dark" id="manage">管理中心 ↗</button></div></header>
+<div id="productPage" class="wrap" hidden></div><main class="wrap">
+<section><div class="intro"><div id="stats"></div><h1>AI 服务，<span>一站比价</span></h1>
+<label><svg width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg><input type="search" id="search" placeholder="搜索产品、方式或店铺（支持空格分词与 -排除词）" aria-label="搜索"><button id="go">搜索</button></label>
+<div id="hot"></div></div><aside><div class="top"><b>均价走势</b><select id="pick" aria-label="选择行情产品"></select></div><div id="preview"></div></aside></section>
+<div id="segments" aria-label="比价专区"></div>
+<article>
+<div class="scope"><b id="scopeName">全部行情</b><small id="summary"></small><select id="category" aria-label="产品类型"></select><select id="fresh" aria-label="更新时间"><option value="0">全部时间</option><option value="24">24 小时内更新</option><option value="168">7 天内更新</option></select><select id="origin" aria-label="报价来源"><option value="">全部来源</option><option>定时复查</option><option>链接收录</option><option>其他报价</option><option>演示</option></select></div>
+
+<div class="bar"><div id="kinds"></div><select id="unit" aria-label="计价单位"></select><select id="sort" aria-label="排序"><option>综合排序</option><option>最低价升序</option><option>最低价降序</option><option>最近更新</option><option>均价升序</option><option>店铺数降序</option><option>7 日热度</option></select></div>
+<div class="scroll"><table><thead><tr><th id="title">产品 / 模型</th><th>购买方式</th><th>最低价</th><th>市场均价</th><th>近 30 天均价走势</th><th>店铺数</th><th>操作</th></tr></thead><tbody></tbody></table></div></article>
+<footer>价格以人民币计价 · 同规格各店报价等权平均 · 演示与实际报价分开统计<br>本站仅提供比价与信息分享，不参与交易，不保证商品可用性。<button class="legal">免责声明与纠错</button> · <button class="guide-btn">商家接入指南</button></footer></main>
+<dialog id="mainModal" aria-labelledby="dialog-title">
+ <div class="dialog-head">
+  <h2 id="dialog-title"></h2>
+  <button id="close" type="button" aria-label="关闭弹窗" title="关闭 (Esc)">
+   <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg>
+  </button>
+ </div>
+ <div class="dialog-body"><div id="panel"></div><p id="error" role="status"></p></div>
+</dialog>
+<dialog id="riskModal" aria-labelledby="risk-title">
+ <div class="dialog-head">
+  <h2 id="risk-title">前往第三方页面前请核对</h2>
+  <button id="riskClose" type="button" aria-label="关闭风险提示" title="关闭 (Esc)">
+   <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg>
+  </button>
+ </div>
+ <div class="dialog-body"><div id="riskBody"></div></div>
+</dialog>
+<script type="module" src="/app.js"></script></html>
