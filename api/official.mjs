@@ -50,6 +50,14 @@ export const DEFAULT_OFFICIAL_CATALOG={
    ]
   },
   {
+   id:'claude-max-5x',brand:'Claude',plan:'Max 5x',label:'Claude Max 5x',unit:'月',
+   match:['claude max'],channel:'官网',
+   note:'Claude Max 5x 官方月付高额度档位（另有 20x 档位 USD 200/月）。',
+   regions:[
+    {code:'us',name:'官网（美元）',cc:'USD',price:100,url:'https://claude.ai/upgrade'}
+   ]
+  },
+  {
    id:'gemini-advanced',brand:'Gemini',plan:'Advanced / AI Pro',label:'Gemini Advanced',unit:'月',
    match:['gemini advanced','google ai pro','gemini pro'],channel:'Google One / App Store',
    note:'对应 Google One AI Premium / Google AI Pro 订阅档位，部分地区含云存储权益。',
@@ -76,6 +84,31 @@ export const DEFAULT_OFFICIAL_CATALOG={
    note:'Midjourney 官方月付基础档，年付享官方 8 折。',
    regions:[
     {code:'us',name:'官网（美元）',cc:'USD',price:10,url:'https://docs.midjourney.com/docs/plans'}
+   ]
+  },
+  {
+   id:'midjourney-standard',brand:'Midjourney',plan:'Standard',label:'Midjourney Standard',unit:'月',
+   match:['midjourney standard'],channel:'官网',
+   note:'Midjourney 官方月付标准档，含不限量 Relax 出图。',
+   regions:[
+    {code:'us',name:'官网（美元）',cc:'USD',price:30,url:'https://docs.midjourney.com/docs/plans'}
+   ]
+  },
+  {
+   id:'grok-super',brand:'Grok',plan:'SuperGrok',label:'Grok SuperGrok',unit:'月',
+   match:['grok','supergrok'],channel:'官网 / App Store',
+   note:'xAI SuperGrok 官方月付参考价。',
+   regions:[
+    {code:'us',name:'美国',cc:'USD',price:30,url:'https://x.ai/grok'},
+    {code:'jp',name:'日本',cc:'JPY',price:4500,url:'https://x.ai/grok'}
+   ]
+  },
+  {
+   id:'notion-ai',brand:'Notion',plan:'AI 附加包',label:'Notion AI',unit:'月',
+   match:['notion ai'],channel:'官网',
+   note:'Notion AI 个人按月订阅官方参考价（按年折算 USD 8/月）。',
+   regions:[
+    {code:'us',name:'官网（美元月付）',cc:'USD',price:10,url:'https://www.notion.com/pricing'}
    ]
   },
   {

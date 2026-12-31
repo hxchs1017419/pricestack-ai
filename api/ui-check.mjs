@@ -87,8 +87,11 @@ async function render(url){
  await clickAt(...(await evaluate(geometry)).outside)
  assert.equal(await evaluate("el('dialog').open"),false,'点击遮罩应关闭弹窗')
  }
- await wait(1800)
  await evaluate("window.el=s=>document.querySelector(s)")
+ for(let i=0;i<60;i++){
+  await wait(200)
+  if(await evaluate("!!document.querySelector('[data-view]')"))break
+ }
  for(const width of [1246,390]){
  await send('Emulation.setDeviceMetricsOverride',{width,height:850,deviceScaleFactor:1,mobile:false})
  assert.equal(await evaluate("document.querySelector('.scope').scrollWidth<=document.querySelector('.scope').clientWidth"),true)
@@ -97,22 +100,87 @@ async function render(url){
  await checkDialog(width)
  }
  await evaluate("el('#official').click()")
- await wait(800)
+ for(let i=0;i<30;i++){
+  await wait(150)
+  if(await evaluate("document.querySelectorAll('#regions .line').length >= 3"))break
+ }
  assert.ok(await evaluate("document.querySelectorAll('#regions .line').length >= 3"))
  await evaluate("el('#close').click()")
  await wait(150)
- // Test search exclusion syntax & URL query state sync
+ // Test theme switcher (light <-> dark) regardless of OS default
+ const initialTheme=await evaluate("document.documentElement.dataset.theme")
+ await evaluate("el('#themeToggle').click()")
+ await wait(120)
+ const toggledTheme=await evaluate("document.documentElement.dataset.theme")
+ assert.notEqual(toggledTheme,initialTheme)
+ const ensureTheme=async target=>{
+  if(await evaluate("document.documentElement.dataset.theme")!==target){
+   await evaluate("el('#themeToggle').click()");await wait(120)
+  }
+  assert.equal(await evaluate("document.documentElement.dataset.theme"),target)
+ }
+ await ensureTheme('dark')
+ if(process.env.CAPTURE_DIR){
+  const {writeFile}=await import('node:fs/promises')
+  await send('Emulation.setDeviceMetricsOverride',{width:1360,height:900,deviceScaleFactor:1,mobile:false})
+  await wait(150)
+  const darkShot=await send('Page.captureScreenshot',{format:'png'})
+  await writeFile(join(process.env.CAPTURE_DIR,'preview-dark-1360.png'),Buffer.from(darkShot.data,'base64'))
+ }
+ await ensureTheme('light')
+ if(process.env.CAPTURE_DIR){
+  const {writeFile}=await import('node:fs/promises')
+  await send('Emulation.setDeviceMetricsOverride',{width:1360,height:900,deviceScaleFactor:1,mobile:false})
+  await wait(150)
+  const lightShot=await send('Page.captureScreenshot',{format:'png'})
+  await writeFile(join(process.env.CAPTURE_DIR,'preview-light-1360.png'),Buffer.from(lightShot.data,'base64'))
+  await send('Emulation.setDeviceMetricsOverride',{width:390,height:850,deviceScaleFactor:1,mobile:false})
+  await wait(150)
+  const mobShot=await send('Page.captureScreenshot',{format:'png'})
+  await writeFile(join(process.env.CAPTURE_DIR,'preview-light-390.png'),Buffer.from(mobShot.data,'base64'))
+  await send('Emulation.setDeviceMetricsOverride',{width:1246,height:850,deviceScaleFactor:1,mobile:false})
+ }
+ // Test market pulse strip
+ assert.ok(await evaluate("document.querySelectorAll('#pulse .pulse-card').length >= 2"))
+ // Test search exclusion syntax, URL sync & active filter chips
  await evaluate("el('#search').value='ChatGPT -合租';el('#search').dispatchEvent(new Event('input'))")
  await wait(150)
  assert.equal(await evaluate("[...document.querySelectorAll('tbody tr')].length > 0 && [...document.querySelectorAll('tbody tr')].every(r=>!r.textContent.includes('合租'))"),true)
  assert.equal(await evaluate("new URLSearchParams(location.search).get('q')"),'ChatGPT -合租')
- await evaluate("el('#home').click()")
+ assert.equal(await evaluate("document.querySelectorAll('#activeFilters .filter-chip').length >= 1"),true)
+ await evaluate("el('#activeFilters .filter-chip').click()")
  await wait(150)
- assert.equal(await evaluate("location.search"),'')
+ assert.equal(await evaluate("el('#search').value === '' && location.search === ''"),true)
+ // Test dual view mode (group <-> flat offers)
+ await evaluate("el('#modeFlat').click()")
+ await wait(150)
+ assert.equal(await evaluate("document.querySelectorAll('tbody tr.flat-row').length > 10 && new URLSearchParams(location.search).get('mode') === 'flat'"),true)
+ await evaluate("el('#modeGroup').click()")
+ await wait(150)
+ assert.equal(await evaluate("document.querySelectorAll('tbody tr.group-row').length > 0"),true)
+ // Test cross-spec comparison tray & matrix
+ await evaluate("document.querySelectorAll('[data-compare]')[0].click();document.querySelectorAll('[data-compare]')[1].click()")
+ await wait(150)
+ assert.equal(await evaluate("!el('#compareTray').hidden && document.querySelectorAll('.compare-pill').length === 2"),true)
+ await evaluate("el('#runCompare').click()")
+ await wait(150)
+ assert.equal(await evaluate("!!el('.cmp-table') && el('.cmp-table thead').querySelectorAll('th').length === 3"),true)
+ await evaluate("el('#close').click();el('#clearCompare').click()")
+ await wait(150)
+ assert.equal(await evaluate("el('#compareTray').hidden"),true)
+ // Test built-in cost calculator (API Token + FX)
+ await evaluate("el('#calc').click()")
+ await wait(150)
+ assert.equal(await evaluate("el('#apiResult').textContent.includes('¥')"),true)
+ await evaluate("el('[data-calc-tab=\"fx\"]').click()")
+ await wait(150)
+ assert.equal(await evaluate("!!el('#fxResult')"),true)
+ await evaluate("el('#close').click()")
+ await wait(150)
  // Test merchant guide modal
  await evaluate("el('.guide-btn').click()")
  await wait(150)
- assert.equal(await evaluate("!!el('.guide-code')"),true)
+ assert.equal(await evaluate("!!el('.guide-code') && !!el('#copyJsonLd')"),true)
  await evaluate("el('#close').click()")
  await wait(150)
  await evaluate("el('#ranking').click()")

@@ -196,6 +196,11 @@ createServer({maxHeaderSize:8192,requestTimeout:10000},async(req,res)=>{
  if(quota.get(key)>(req.method==='GET'?getLimit:postLimit))return send({error:'操作频繁，请稍后重试'},429)
  try{
  const path=new URL(req.url,'http://127.0.0.1').pathname
+ if(req.method==='GET'&&path==='/api/health'){
+ const fx=all('select day from exchange order by day desc limit 1')[0]
+ const counts=all('select count(*) offers,count(distinct shop) shops from ('+publicSQL+')')[0]
+ return send({ok:true,offers:counts.offers,shops:counts.shops,cached:!!catalogCache,fxDay:fx?.day||null})
+ }
  if(req.method==='GET'&&path==='/api/rates'){
  const fx=all('select * from exchange order by day desc limit 1')[0]
  return send(fx?{day:fx.day,rates:JSON.parse(fx.rates)}:{})

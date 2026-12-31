@@ -1,7 +1,7 @@
 import {createServer,request} from 'node:http'
 import {readFileSync} from 'node:fs'
 import './api/server.mjs'
-const files=new Map([['/','index.html'],['/app.js','app.js'],['/style.css','style.css']].map(([url,file],i)=>[url,[readFileSync('web/'+file),['text/html','text/javascript','text/css'][i]]]))
+const files=new Map([['/','index.html'],['/app.js','app.js'],['/style.css','style.css'],['/favicon.svg','favicon.svg'],['/favicon.ico','favicon.svg']].map(([url,file],i)=>[url,[readFileSync('web/'+file),['text/html','text/javascript','text/css','image/svg+xml','image/svg+xml'][i]]]))
 createServer({requestTimeout:12000},(req,res)=>{
  res.setHeader('Content-Security-Policy',"default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
  res.setHeader('X-Content-Type-Options','nosniff')

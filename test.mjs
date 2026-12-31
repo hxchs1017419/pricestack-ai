@@ -116,9 +116,12 @@ try{
  const imported=(await call('catalog')).rows.find(x=>x.source===goods)
  assert.equal(imported.shopUrl,'https://www.16688.com.cn/shop/S123')
  assert.equal(imported.productUrl,goods)
- // New feature tests: official catalog, shop fees, outbound click tracking & dedup, offer lock protection
+ // New feature tests: health check, official catalog, shop fees, outbound click tracking & dedup, offer lock protection
+ const health=await call('health')
+ assert.equal(health.ok,true)
+ assert.ok(health.offers>=1&&health.shops>=1)
  const off=await call('official')
- assert.ok(off.items.length>=5&&off.items.some(i=>i.id==='chatgpt-plus')&&off.items.some(i=>i.id==='claude-pro'))
+ assert.ok(off.items.length>=10&&off.items.some(i=>i.id==='chatgpt-plus')&&off.items.some(i=>i.id==='claude-max-5x')&&off.items.some(i=>i.id==='grok-super'))
  assert.ok(imported.shopCreated>0)
  await call('shop-fee',{shop:imported.shop,feeRate:0.035,feeNote:'支付宝通道约 3.5%'},token,403)
  await call('shop-fee',{shop:imported.shop,feeRate:0.8,feeNote:'过高'},admin,400)
